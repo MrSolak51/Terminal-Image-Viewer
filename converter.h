@@ -1,7 +1,3 @@
-//
-// Created by mrsolak on 26.03.2026.
-//
-
 #ifndef TERMINAL_IMAGE_VIEWER_CONVERTER_H
 #define TERMINAL_IMAGE_VIEWER_CONVERTER_H
 

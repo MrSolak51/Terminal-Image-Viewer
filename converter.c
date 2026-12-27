@@ -1,17 +1,11 @@
-//
-// Created by mrsolak on 26.03.2026.
-//
-
-#include <stdio.h>  // printf, FILE, fopen için en üstte olmalı
-#include <stdlib.h> // malloc, free, atoi için
+#include <stdio.h>
+#include <stdlib.h>
 
 #define STB_IMAGE_IMPLEMENTATION
 #include "converter.h"
 
 int convert_to_bin(const char* input_path, int target_w, int target_h) {
     int width, height, channels;
-
-    // stb_image fonksiyonu
     unsigned char *img_data = stbi_load(input_path, &width, &height, &channels, 3);
 
     if (!img_data) {
@@ -26,8 +20,7 @@ int convert_to_bin(const char* input_path, int target_w, int target_h) {
         stbi_image_free(img_data);
         return 1;
     }
-
-    // Algoritma: Nearest Neighbor Resampling
+    
     for (int y = 0; y < target_h; y++) {
         for (int x = 0; x < target_w; x++) {
             int src_x = x * width / target_w;

@@ -17,14 +17,12 @@ void DrawFromBin(int width, int height) {
         return;
     }
 
-    // Bir satırı tutacak kadar bellek ayırıyoruz (3 byte * genişlik)
     unsigned char *row1 = (unsigned char*)malloc(width * 3);
     unsigned char *row2 = (unsigned char*)malloc(width * 3);
 
-    printf("\033[H"); // İmleci başa al
+    printf("\033[H");
 
     for (int y = 0; y < height; y += 2) {
-        // İki satırı aynı anda okuyoruz (Üst ve Alt piksel için)
         fread(row1, 1, width * 3, f);
         fread(row2, 1, width * 3, f);
 
@@ -54,32 +52,26 @@ int main(int argc, char** argv) {
     CONSOLE_SCREEN_BUFFER_INFO csbi;
     if (GetConsoleScreenBufferInfo(GetStdHandle(STD_OUTPUT_HANDLE), &csbi)) {
         term_width = csbi.srWindow.Right - csbi.srWindow.Left + 1;
-        // Her terminal satırı 2 dikey piksel (üst/alt) bastığı için yüksekliği 2 ile çarpıyoruz.
-        // -1 pay bırakmak terminal kaymalarını engeller.
         term_height = (csbi.srWindow.Bottom - csbi.srWindow.Top) * 2;
     } else {
-        term_width = 80; term_height = 40; // Fallback (Hata durumunda varsayılan)
+        term_width = 80; term_height = 40;
     }
 #else
     struct winsize w;
     if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &w) == 0) {
         term_width = w.ws_col;
-        // Half-block tekniği kullanacağın için yüksekliği 2 ile çarpıyoruz.
-        // Terminalde 1 satır pay bırakmak (w.ws_row - 1) kaymaları önlemek için akılcıdır.
         term_height = (w.ws_row - 1) * 2;
     } else {
-        term_width = 80; term_height = 48; // Fallback
+        term_width = 80; term_height = 48;
     }
 #endif
 
     printf("Give image path:");
     fgets(input_path, 256, stdin);
 
-    // Satır sonu karakterini bul ve NULL (\0) ile değiştir
     input_path[strcspn(input_path, "\n")] = 0;
 
 
-    // 3. Dönüştürme
     convert_to_bin(input_path, term_width, term_height);
 
 #ifdef _WIN32
@@ -88,7 +80,6 @@ int main(int argc, char** argv) {
     system("clear");
 #endif
 
-    // Fonksiyon parametre sırasına dikkat: (dosya, genişlik, yükseklik)
     DrawFromBin(term_width, term_height);
 
     if (remove("image.bin") == 0) {
